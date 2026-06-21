@@ -1,0 +1,56 @@
+services:
+  api:
+    build:
+      context: .
+      target: api
+    depends_on:
+      mysql:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    environment:
+      CONFIG_PATH: /app/config.yaml
+      JWT_SECRET: ${JWT_SECRET:?JWT_SECRET is required}
+      DB_DSN: taskforge:taskforge@tcp(mysql:3306)/taskforge?parseTime=true&multiStatements=true
+      REDIS_ADDR: redis:6379
+      EMAIL_ENDPOINT: http://email-mock:8081
+    ports:
+      - "8080:8080"
+
+  email-mock:
+    build:
+      context: .
+      target: emailmock
+    ports:
+      - "8081:8081"
+
+  mysql:
+    image: mysql:8.4
+    environment:
+      MYSQL_DATABASE: taskforge
+      MYSQL_USER: taskforge
+      MYSQL_PASSWORD: taskforge
+      MYSQL_ROOT_PASSWORD: root
+    ports:
+      - "3306:3306"
+    volumes:
+      - mysql-data:/var/lib/mysql
+      - ./migrations:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -uroot -proot --silent"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  redis:
+    image: redis:7.4-alpine
+    ports:
+      - "6379:6379"
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+volumes:
+  mysql-data:

@@ -1,0 +1,21 @@
+http:
+  address: ":8080"
+database:
+  dsn: "taskforge:taskforge@tcp(mysql:3306)/taskforge?parseTime=true&multiStatements=true"
+  max_open_conns: 25
+  max_idle_conns: 10
+  conn_max_lifetime: "30m"
+redis:
+  address: "redis:6379"
+  password: ""
+  db: 0
+auth:
+  jwt_secret: "replace-with-env-secret"
+  token_ttl: "24h"
+rate_limit:
+  requests_per_minute: 100
+email:
+  endpoint: "http://email-mock:8081"
+  timeout: "2s"
+  circuit_failures: 3
+  circuit_cooldown: "30s"
